@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Yantreo rules",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "when",
+      "then"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/id"
+      },
+      "when": {
+        "$ref": "#/$defs/trigger"
+      },
+      "all": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/guard"
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/id"
+      },
+      "cooldownMs": {
+        "$ref": "#/$defs/ms"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "source",
+        "value"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "gt",
+            "lt"
+          ]
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "string",
+            "number"
+          ],
+          "maxLength": 256
+        }
+      },
+      "if": {
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "gt",
+              "lt"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "trigger": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/comparison"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "guard": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/comparison"
+        }
+      ],
+      "required": [
+        "maxAgeMs"
+      ],
+      "properties": {
+        "maxAgeMs": {
+          "$ref": "#/$defs/ms"
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}
