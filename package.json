@@ -21,7 +21,9 @@
     ".": "./src/index.js",
     "./home-assistant": "./src/home-assistant.js",
     "./radios": "./src/radios.js",
-    "./planner": "./src/planner.js"
+    "./planner": "./src/planner.js",
+    "./gateway": "./src/gateway.js",
+    "./client": "./src/client.js"
   },
   "files": [
     "src",
