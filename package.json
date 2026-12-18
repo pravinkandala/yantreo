@@ -18,7 +18,9 @@
     "app-intents"
   ],
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./home-assistant": "./src/home-assistant.js",
+    "./radios": "./src/radios.js"
   },
   "files": [
     "src",
