@@ -3,48 +3,63 @@
 **Many devices. One API.**
 
 [![Tests](https://github.com/pravinkandala/yantreo/actions/workflows/test.yml/badge.svg)](https://github.com/pravinkandala/yantreo/actions/workflows/test.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-15695c)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-176b54)](LICENSE)
+[![Node.js 22 or 24](https://img.shields.io/badge/Node.js-22%20%7C%2024-417e38)](https://nodejs.org/)
+[![Beta](https://img.shields.io/badge/status-beta-b65c13)](https://github.com/pravinkandala/yantreo/releases)
 
-Build a smart home feature once and call it from a sensor rule, a web app, an Android phone or an Apple Shortcut. A local model can suggest the same action for a person to approve. Device credentials stay on the host.
+Yantreo is an open-source library for building smart home automations that run on your own machine. Define an action once, such as turning on a studio light. A sensor rule, a mobile app, an Apple Shortcut or an AI assistant can all use that same action.
 
-## Try it in a minute
+For example, tap an NFC tag on a workout mat to switch on the light **only if the room is dark**. Ignore repeated taps for ten seconds. If the light reading is missing or too old, leave the light alone. You can test the whole rule before connecting any hardware.
 
-Use Node.js 22 or 24. The simulator needs no hub, model, account or dependency install.
+[Quick start](#quick-start) · [Use the library](#use-the-library) · [Connect devices](#connect-devices) · [AI and MCP](#ai-and-mcp) · [Contribute](#contribute)
+
+## Quick start
+
+Use [Node.js](https://nodejs.org/) 22 or 24. The simulator runs without a hub, account, AI model or package install.
 
 ```sh
 git clone https://github.com/pravinkandala/yantreo.git
 cd yantreo
 node examples/demo.js
-node --test
 ```
 
-Tap the workout mat in the simulator. Without a recent light reading, nothing happens. At 18 lux the next tap turns on the studio light. A duplicate tap during the cooldown has no effect.
+You can also [download the source ZIP](https://github.com/pravinkandala/yantreo/archive/refs/heads/main.zip), extract it and run the last command in the extracted folder.
 
-## Run the agent
+The demo generates three taps automatically. Only the second turns the light on.
+
+```text
+Tap the mat without a light reading
+[]
+Measure 18 lux and tap again
+  💡 lights on
+[ { action: 'studio.on', rules: [ 'workout' ], ok: true } ]
+Duplicate tap during cooldown
+[]
+```
+
+**Try a change.** In [examples/studio.json](examples/studio.json), lower the light threshold from `40` to `15` and rerun the demo. At 18 lux the room is now bright enough, so all three taps should return `[]`.
+
+## Use the library
+
+The JavaScript core ships with TypeScript declarations and has zero runtime dependencies. From another Node.js project, install the first beta directly from GitHub.
 
 ```sh
-npm ci --prefix mcp --ignore-scripts
-npm run agent
+npm install https://github.com/pravinkandala/yantreo/archive/refs/tags/v0.1.0-beta.1.tar.gz
 ```
 
-Type `/list`, then `turn on the studio lights`. The default demo uses a scripted selector and simulated lights. Set `OLLAMA_MODEL` to a locally installed model for natural-language requests. Each change needs confirmation. See [agent setup](docs/agent.md) for gateway mode and the [portable Yantreo skill](skills/yantreo/SKILL.md) for assistants that support skills.
+If you already cloned Yantreo, you can use `npm install ../yantreo` instead. Adjust the path to your checkout.
 
-## Connect an MCP client
-
-Run `npm ci --prefix mcp --ignore-scripts` once, then configure your MCP host to launch `node /absolute/path/to/yantreo/mcp/server.js --demo --allow studio.on`. Ask it to list the actions and turn on the simulated studio light. The server uses stdio. Only clients with interactive form support can confirm writes.
-
-See [MCP setup](docs/mcp.md) for a copyable configuration, gateway credentials and read-only mode.
-
-## Write a rule
-
-Install from a local checkout with `npm install ../yantreo`, or use `npm install github:pravinkandala/yantreo`. Pin a reviewed commit for reproducible builds. Import the ESM package in your app.
+Save this as `studio.mjs` and run `node studio.mjs`. The same example works from the Yantreo repository root without installing anything.
 
 ```js
 import { createHome } from 'yantreo'
 
 const home = createHome({
   actions: {
-    'studio.on': { label: 'Turn on studio lights', run: () => console.log('Light on') }
+    'studio.on': {
+      label: 'Turn on studio lights',
+      run: () => console.log('Light on')
+    }
   },
   rules: [{
     id: 'workout',
@@ -57,61 +72,74 @@ const home = createHome({
 
 await home.emit('studio.lux', 18)
 console.log(await home.emit('nfc.mat', true))
-// [{ action: 'studio.on', rules: ['workout'], ok: true }]
 ```
 
-Replace the callback with a [Home Assistant light](docs/devices.md) or your own device driver. Events carry numbers, booleans or short strings. A rule checks its trigger and every fresh guard. Comparisons support strict equality (`eq`, the default), `lt` and `gt`. Matching rules share one write per action per event. A failed attempt still consumes its cooldown.
+| Method | What it does |
+| --- | --- |
+| `home.emit(source, value)` | Records a reading, checks matching rules and returns the outcome of each attempted action. |
+| `home.catalog()` | Lists action IDs and labels that an app can display. |
+| `home.run(id)` | Runs a registered action directly, bypassing rule conditions and cooldowns. |
 
-### Replay before connecting hardware
+A rule compares its trigger with `eq` (strict equality), `lt` or `gt`. Every condition in `all` must match a recent reading. Multiple matches for the same action produce one call per event. A failed attempt still starts the cooldown.
 
-Edit [studio.json](examples/studio.json) using the [rules schema](docs/rules.schema.json). Feed it a timeline to check which actions would fire. Replay replaces every device callback with a no-op and uses event timestamps instead of waiting in real time.
+To test timing without waiting or sending device commands, replay a [sample timeline](examples/events.ndjson) against the original [rule](examples/studio.json).
 
 ```sh
 node examples/replay.js examples/studio.json < examples/events.ndjson
 ```
 
-The light should fire at 10 ms and 10,010 ms. The last tap at 30,006 ms is one millisecond beyond the reading's allowed age.
+Expect matches at 10 ms and 10,010 ms. At 30,006 ms the reading is one millisecond too old. Use the [JSON Schema](docs/rules.schema.json) to validate your own rules.
 
-## Pick a starting point
+## Connect devices
 
-| Build | Start here |
+The rules engine runs inside your app. A device adapter supplies the callback behind each action. The optional Node.js gateway lets other apps use those actions while keeping hub credentials on the host.
+
+| What you want to build | Where to start |
 | --- | --- |
-| Run a Wi-Fi light from a laptop | [Configure the hub and gateway](docs/devices.md) |
-| Control a light in plain language | [Ollama and one-time approval](examples/ask.js) |
-| Connect an MCP host | [Discover actions and confirm writes](docs/mcp.md) |
-| Add Yantreo to an existing agent | [Install the skill or embed the agent](docs/agent.md) |
-| Add a native action to Shortcuts | [Swift package and App Intent](examples/ios/StudioShortcuts.swift) |
-| Build an Android or web remote | [Kotlin and JavaScript clients](docs/mobile.md) |
-| Read a Bluetooth sensor or NFC tag | [Browser radio examples](docs/devices.md#browser-radios) |
-| Count a squat set with two cameras | [Local pose estimation](docs/workout.md) |
-| Integrate tools or generate a client | [OpenAPI](docs/openapi.json) · [llms.txt](llms.txt) |
+| Control a Wi-Fi light, fan or switch | [Connect Home Assistant](docs/devices.md) and replace the demo callback with `hub.power('light.studio', true)`. |
+| Use Apple Home, Google Home or Alexa | [Set up a compatible Home Assistant integration](docs/devices.md#hub-integrations). Yantreo does not import vendor accounts directly. |
+| Read a Bluetooth sensor or NFC tag | [Use the browser adapters](docs/devices.md#browser-radios) with supported hardware and browser permissions. |
+| Add a button to an iOS app or Apple Shortcuts | [Link the Swift package](docs/mobile.md#apple-platforms) and add the [App Intent](examples/ios/StudioShortcuts.swift) to the app target. |
+| Build an Android or web remote | [Use the Kotlin or JavaScript client](docs/mobile.md) with a token scoped to specific actions. |
+| Count a squat set from multiple cameras | [Run pose estimation locally](docs/workout.md) with a model you supply. The example tracks movement and cannot evaluate exercise safety. |
+| Connect another device or language | [Write an adapter](docs/devices.md#other-hardware) or use the [OpenAPI contract](docs/openapi.json). |
 
-## What runs where
+Start with a simulated gateway using the [configuration guide](docs/devices.md). The example listens on `127.0.0.1:7171`. Use [private HTTPS access](docs/mobile.md) for a phone or a second computer. A device must be paired with its hub or accessible to your driver before Yantreo can control it.
 
-```mermaid
-flowchart LR
-  Sensors[Sensor events] --> Rules[Rules and guards]
-  Prompt[Local model] --> Approval[User approval]
-  Apps[Web · iOS · Android] --> Gateway[Scoped gateway]
-  MCP[MCP client] --> Consent[Interactive confirmation]
-  Consent --> Gateway
-  Rules --> Actions[Registered actions]
-  Approval --> Actions
-  Gateway --> Actions
-  Actions --> Hub[Home Assistant]
-  Actions --> Custom[Custom driver]
+## AI and MCP
+
+The optional terminal agent uses the Model Context Protocol (MCP) to discover actions and request one at a time. From the repository root, run these commands with npm installed.
+
+```sh
+npm ci --prefix mcp --ignore-scripts
+npm run agent
 ```
 
-The engine runs in process and has zero runtime dependencies. The optional Node.js gateway exposes a catalog and a single action endpoint. The example binds to loopback. For mobile use, configure [private HTTPS access](docs/mobile.md). Each token is restricted to the actions you grant. Direct gateway calls and trusted rules execute immediately. Only the planner waits for approval.
+Enter `/list`, then `turn on the studio lights`. Type `yes` to approve the simulated change, or decline it. Type `/quit` to exit. The default demo uses scripted phrases. For natural language, [configure a local Ollama model](docs/agent.md#use-a-local-model).
 
-## Compatibility and limits
+- **Use an existing assistant.** [Connect the MCP server](docs/mcp.md) over stdio. It exposes `yantreo_list_actions` by default. Enable `yantreo_run_action` for specific IDs with `--allow`. Writes require an interactive confirmation form.
+- **Install the agent skill.** [Copy the Yantreo skill](docs/agent.md#install-the-portable-skill) into a compatible host and connect MCP separately. The skill grants no device permissions.
+- **Build your own agent.** [Embed the Node.js agent](docs/agent.md#embed-in-a-node-app) or supply your own selector and confirmation UI. See [llms.txt](llms.txt) for a machine-readable guide.
 
-Yantreo is early-stage software. The hub adapter reads states, controls lights, switches and fans, and retrieves still images. Apple Home, Google Home and Alexa can share compatible devices through [Home Assistant integrations](docs/devices.md#hub-integrations). There is no direct vendor account import. Browser Bluetooth and NFC depend on platform support. The camera example requires an app-supplied pose model. It measures motion, without assessing exercise safety.
+## Security and beta limits
 
-Use low-risk devices while evaluating the library. Review the [security model](SECURITY.md) before connecting hardware. CI covers simulated devices, HTTP, Swift and Kotlin builds. Physical device compatibility needs field testing.
+**Trusted rules and authorized gateway calls can change devices immediately.** The planner and MCP server have separate approval checks. Use a dedicated token per client and grant only low-risk actions. Keep secrets out of prompts, logs and version control. Never expose the example gateway directly to the internet.
 
-## Development
+This beta has automated tests for simulated devices, gateway access and MCP confirmation. The project has not had an independent security audit. Verify compatibility on your hardware and check physical state after a timeout before retrying. Read the [security policy](SECURITY.md) to understand the trust boundaries and report vulnerabilities privately.
 
-Run `node examples/bench.js` to measure local rule dispatch with 10, 1,000 and 10,000 rules. It excludes model inference and hardware latency. See [Contributing](CONTRIBUTING.md) for test expectations and adapter guidelines.
+## Contribute
 
-Maintained by [Pravin Kandala](https://github.com/pravinkandala). Released under the [MIT license](LICENSE).
+Bug reports, new device adapters and reproducible hardware test results are welcome. [Open an issue](https://github.com/pravinkandala/yantreo/issues/new/choose) or read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+
+```sh
+node --test                         # Core, examples and local gateway
+npm ci --prefix mcp --ignore-scripts
+npm run test:mcp                    # MCP and agent integration
+node examples/bench.js              # Local rule dispatch, excluding device latency
+```
+
+[GitHub Actions](https://github.com/pravinkandala/yantreo/actions/workflows/test.yml) runs the Node.js suites, tests the Swift package, checks the App Intent and compiles the Kotlin client.
+
+## License
+
+[MIT](LICENSE) · Maintained by [Pravin Kandala](https://github.com/pravinkandala).
