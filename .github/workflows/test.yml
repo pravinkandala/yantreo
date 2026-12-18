@@ -19,6 +19,8 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - run: node examples/demo.js
+      - run: npm ci --prefix mcp --ignore-scripts
+      - run: npm test --prefix mcp
       - run: npm pack --dry-run
   swift:
     runs-on: macos-latest

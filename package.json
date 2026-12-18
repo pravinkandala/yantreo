@@ -15,7 +15,9 @@
     "bluetooth",
     "nfc",
     "ollama",
-    "app-intents"
+    "app-intents",
+    "mcp-server",
+    "model-context-protocol"
   ],
   "exports": {
     ".": "./src/index.js",
@@ -29,13 +31,21 @@
   "files": [
     "src",
     "docs",
-    "examples"
+    "examples",
+    "mcp/*.js",
+    "mcp/package.json",
+    "mcp/package-lock.json",
+    "skills/yantreo",
+    "llms.txt",
+    "SECURITY.md"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --test",
-    "demo": "node examples/demo.js"
+    "demo": "node examples/demo.js",
+    "agent": "node mcp/cli.js",
+    "test:mcp": "node --test mcp/check.js"
   }
 }

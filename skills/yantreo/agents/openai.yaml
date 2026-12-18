@@ -1,0 +1,4 @@
+interface:
+  display_name: "Yantreo"
+  short_description: "Discover and confirm local smart home actions"
+  default_prompt: "Use $yantreo to list my available home actions without running them."
