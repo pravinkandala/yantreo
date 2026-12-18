@@ -7,7 +7,7 @@ export function studio(live, env = process.env) {
 
   function light(on) {
     const label = on ? 'Turn studio lights on' : 'Turn studio lights off'
-    return { label, run: live ? hub.power(HA_LIGHT, on) : () => console.log('[demo]', label) }
+    return { label, resource: 'studio.light', run: live ? hub.power(HA_LIGHT, on) : () => console.log('[demo]', label) }
   }
 
   return { 'studio.on': light(true), 'studio.off': light(false) }

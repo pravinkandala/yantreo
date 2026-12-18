@@ -11,7 +11,7 @@ Yantreo is an open-source library for building smart home automations that run o
 
 For example, tap an NFC tag on a workout mat to switch on the light **only if the room is dark**. Ignore repeated taps for ten seconds. If the light reading is missing or too old, leave the light alone. You can test the whole rule before connecting any hardware.
 
-[Quick start](#quick-start) · [Use the library](#use-the-library) · [Connect devices](#connect-devices) · [AI and MCP](#ai-and-mcp) · [Contribute](#contribute)
+[Quick start](#quick-start) · [Use the library](#use-the-library) · [Resolve conflicts](#resolve-conflicts) · [Connect devices](#connect-devices) · [AI and MCP](#ai-and-mcp) · [Contribute](#contribute)
 
 ## Quick start
 
@@ -77,6 +77,8 @@ console.log(await home.emit('nfc.mat', true))
 | Method | What it does |
 | --- | --- |
 | `home.emit(source, value)` | Records a reading, checks matching rules and returns the outcome of each attempted action. |
+| `home.preview(readings)` | Explains which actions would run without changing sensor history, starting cooldowns or calling devices. |
+| `home.emitBatch(readings)` | Evaluates related readings together and returns decisions, skipped rules and actual outcomes. |
 | `home.catalog()` | Lists action IDs and labels that an app can display. |
 | `home.run(id)` | Runs a registered action directly, bypassing rule conditions and cooldowns. |
 
@@ -89,6 +91,24 @@ node examples/replay.js examples/studio.json < examples/events.ndjson
 ```
 
 Expect matches at 10 ms and 10,010 ms. At 30,006 ms the reading is one millisecond too old. Use the [JSON Schema](docs/rules.schema.json) to validate your own rules.
+
+## Resolve conflicts
+
+What happens when someone walks into a dark office just as peak electricity pricing begins? An occupancy rule wants the light on. An energy-saving rule wants it off.
+
+Give both actions the same `resource` (for example, `studio.light`). Set a `priority` on each rule and send both readings in one batch. Yantreo groups matching rules by resource, combines duplicate commands and picks the highest-priority action. If different actions tie for first place, the light stays as it is. Other devices can still respond.
+
+```sh
+node examples/conflicts.js
+```
+
+| Occupancy priority | Energy priority | Decision |
+| --- | --- | --- |
+| 10 | 10 | Conflict. Send neither command. |
+| 20 | 10 | Turn on the light once. |
+| 20, during cooldown | 10 | Hold the current state. The lower-priority command stays blocked. |
+
+Use [the simulator](examples/conflicts.js) to compare policies before enabling hardware. The [decision guide](docs/conflicts.md) explains the result fields, concurrency and scope.
 
 ## Connect devices
 

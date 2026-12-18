@@ -7,6 +7,7 @@ First public beta. Start with the [simulator](README.md#quick-start) before conn
 ### Added
 
 - In-process JavaScript rules with TypeScript declarations, freshness checks, cooldowns and offline event replay.
+- Batch decisions with read-only previews, per-device priorities, conflict reports and shared resource locks.
 - Home Assistant state reads, power actions and camera snapshots, plus Web Bluetooth and Web NFC adapters.
 - A token-scoped HTTP gateway, an OpenAPI contract, a browser client, a Swift package, a Kotlin client and an Apple Shortcuts example.
 - A local Ollama selector, an MCP stdio server with interactive confirmation, a terminal agent and a portable assistant skill.
