@@ -1,6 +1,8 @@
 node_modules/
 coverage/
 *.tgz
+/yantreo-source.zip
+/yantreo-skill.zip
 .env*
 *.pem
 *.key
