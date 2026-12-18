@@ -23,7 +23,8 @@
     "./radios": "./src/radios.js",
     "./planner": "./src/planner.js",
     "./gateway": "./src/gateway.js",
-    "./client": "./src/client.js"
+    "./client": "./src/client.js",
+    "./vision": "./src/vision.js"
   },
   "files": [
     "src",
