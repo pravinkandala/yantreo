@@ -20,7 +20,8 @@
   "exports": {
     ".": "./src/index.js",
     "./home-assistant": "./src/home-assistant.js",
-    "./radios": "./src/radios.js"
+    "./radios": "./src/radios.js",
+    "./planner": "./src/planner.js"
   },
   "files": [
     "src",
