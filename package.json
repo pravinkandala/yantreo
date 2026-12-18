@@ -1,6 +1,6 @@
 {
   "name": "yantreo",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Local smart home rules and approval-based device control for web, mobile and Node.js",
   "license": "MIT",
   "author": "Pravin Kandala",
@@ -37,7 +37,9 @@
     "mcp/package-lock.json",
     "skills/yantreo",
     "llms.txt",
-    "SECURITY.md"
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22"
@@ -47,5 +49,13 @@
     "demo": "node examples/demo.js",
     "agent": "node mcp/cli.js",
     "test:mcp": "node --test mcp/check.js"
+  },
+  "homepage": "https://github.com/pravinkandala/yantreo#readme",
+  "bugs": {
+    "url": "https://github.com/pravinkandala/yantreo/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
   }
 }

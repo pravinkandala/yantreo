@@ -12,7 +12,7 @@ export async function openAgent({ demo = false, allow = [], select, confirm, tok
   if (!demo && !token) throw new Error('Missing gateway token')
   const args = [script, ...(demo ? ['--demo'] : []), ...allow.flatMap(id => ['--allow', identifier(id)])]
   const env = demo ? {} : { YANTREO_TOKEN: token, ...(url ? { YANTREO_URL: url } : {}) }
-  const client = new Client({ name: 'yantreo-agent', version: '0.1.0' }, {
+  const client = new Client({ name: 'yantreo-agent', version: '0.1.0-beta.1' }, {
     capabilities: { elicitation: { form: {} } }, versionNegotiation: { mode: { pin: '2026-07-28' } }
   })
   let busy = false

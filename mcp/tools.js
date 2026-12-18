@@ -44,7 +44,7 @@ export function confirmations(clock = () => performance.now()) {
 export function createTools(api, writes, demo = false) {
   const allow = new Set(writes.map(id => idSchema.parse(id)))
   const challenge = confirmations()
-  const server = new McpServer({ name: 'yantreo', version: '0.1.0' }, {
+  const server = new McpServer({ name: 'yantreo', version: '0.1.0-beta.1' }, {
     capabilities: { tools: {} },
     requestState: { verify: challenge.verify },
     inputRequired: { roundTimeoutMs: ttl }
