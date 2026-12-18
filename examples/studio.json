@@ -1,0 +1,9 @@
+[
+  {
+    "id": "workout",
+    "when": { "source": "nfc.mat", "value": true },
+    "all": [{ "source": "studio.lux", "op": "lt", "value": 40, "maxAgeMs": 30000 }],
+    "then": "studio.on",
+    "cooldownMs": 10000
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "name": "yantreo",
+  "version": "0.1.0",
+  "description": "Local smart home rules and approval-based device control for web, mobile and Node.js",
+  "license": "MIT",
+  "author": "Pravin Kandala",
+  "type": "module",
+  "repository": "github:pravinkandala/yantreo",
+  "keywords": [
+    "home-automation",
+    "iot",
+    "home-assistant",
+    "smart-home",
+    "rules-engine",
+    "bluetooth",
+    "nfc",
+    "ollama",
+    "app-intents"
+  ],
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "docs",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/demo.js"
+  }
+}

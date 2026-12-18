@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+*.tgz
+.env*
+*.pem
+*.key
+*.local.json
+.DS_Store
+
+.build/
+.swiftpm/
